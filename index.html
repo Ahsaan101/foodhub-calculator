@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FoodHub Savings Calculator</title>
+  <style>
+    :root {
+      --foodhub-red: #e74c3c;
+      --dark-red: #c0392b;
+      --light-red: #f9e1e1;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #fff8f8;
+      padding: 20px;
+      margin: 0;
+      color: #333;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(231, 76, 60, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    @media (min-width: 769px) {
+      .container {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    .header-section {
+      grid-column: span 2;
+      text-align: center;
+      border-bottom: 2px solid var(--light-red);
+      padding-bottom: 20px;
+    }
+
+    .header-section h1 {
+      color: var(--foodhub-red);
+      font-size: clamp(32px, 8vw, 48px);
+      margin: 0;
+      font-weight: 800;
+    }
+
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .platform-chip { position: relative; }
+    .platform-chip input { position: absolute; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0; z-index: 2; }
+    .platform-chip label {
+      background: #f0f0f0;
+      padding: 12px 8px;
+      border-radius: 8px;
+      text-align: center;
+      display: block;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .platform-chip input:checked + label {
+      background: var(--light-red);
+      border-color: var(--foodhub-red);
+      color: var(--dark-red);
+    }
+
+    .input-group { margin-bottom: 25px; }
+    label { font-weight: 600; display: block; margin-bottom: 12px; color: #444; font-size: 15px; }
+    .value-display { color: var(--foodhub-red); font-weight: bold; float: right; }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      height: 44px;
+      cursor: pointer;
+      display: block;
+    }
+
+    input[type=range]:focus { outline: none; }
+
+    /* Track Styles */
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%; height: 8px; background: var(--light-red); border-radius: 10px;
+    }
+    input[type=range]::-moz-range-track {
+      width: 100%; height: 8px; background: var(--light-red); border-radius: 10px;
+    }
+
+    /* Thumb Styles */
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 28px; width: 28px; border-radius: 50%;
+      background: var(--foodhub-red); margin-top: -10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2); border: 2px solid white;
+    }
+    input[type=range]::-moz-range-thumb {
+      height: 26px; width: 26px; border-radius: 50%;
+      background: var(--foodhub-red); border: 2px solid white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .results {
+      background: var(--foodhub-red);
+      padding: 25px;
+      border-radius: 12px;
+      color: white;
+      height: fit-content;
+    }
+
+    .result-item {
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 10px;
+    }
+
+    .result-label { font-size: 12px; text-transform: uppercase; font-weight: bold; opacity: 0.9; }
+    .big { font-size: 30px; font-weight: bold; margin: 5px 0; }
+
+    .saving-box {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #fff;
+    }
+
+    .note { margin-top: 20px; color: var(--light-red); font-size: 12px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-section">
+    <h1>FoodHub</h1>
+    <p>Commission-Free Online Ordering</p>
+  </div>
+
+  <div class="inputs">
+    <h2>Current Setup</h2>
+    <label>Select Your Platforms</label>
+    <div class="platform-grid">
+      <div class="platform-chip">
+        <input type="checkbox" id="uber" value="30" checked class="platform-check">
+        <label for="uber">Uber Eats</label>
+      </div>
+      <div class="platform-chip">
+        <input type="checkbox" id="roo" value="25" class="platform-check">
+        <label for="roo">Deliveroo</label>
+      </div>
+      <div class="platform-chip">
+        <input type="checkbox" id="je" value="15" class="platform-check">
+        <label for="je">Just Eat</label>
+      </div>
+      <div class="platform-chip">
+        <input type="checkbox" id="flip" value="7" class="platform-check">
+        <label for="flip">Flipdish</label>
+      </div>
+      <div class="platform-chip">
+        <input type="checkbox" id="other" value="20" class="platform-check">
+        <label for="other">Other</label>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>Monthly Orders <span id="ordersVal" class="value-display">300</span></label>
+      <input type="range" id="orders" min="50" max="2000" value="300">
+    </div>
+
+    <div class="input-group">
+      <label>Average Commission <span id="commissionVal" class="value-display">30</span>%</label>
+      <input type="range" id="commission" min="5" max="40" value="30">
+    </div>
+
+    <div class="input-group">
+      <label>Avg Order Value <span class="value-display">€<span id="avgVal">20</span></span></label>
+      <input type="range" id="avgOrder" min="10" max="100" value="20">
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="result-item">
+      <div class="result-label">Combined Platform Cost</div>
+      <div class="big" id="platformCost" style="color: var(--light-red);">€0</div>
+    </div>
+
+    <div class="result-item">
+      <div class="result-label">FoodHub Monthly Rental</div>
+      <div class="big">€120</div>
+      <small style="opacity: 0.8;">(€30/week fixed)</small>
+    </div>
+
+    <div class="saving-box">
+      <div class="result-label">Total Monthly Savings</div>
+      <div class="big" id="savings">€0</div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <div class="result-label">Total Yearly Savings</div>
+      <div class="big" id="yearly" style="font-size: 34px; border-bottom: 2px solid #fff; display: inline-block;">€0</div>
+    </div>
+
+    <div class="note">
+      *FoodHub eliminates per-order commission.
+    </div>
+  </div>
+</div>
+
+<script>
+  // Ensure the script runs only after the DOM is fully loaded for iOS Safari
+  document.addEventListener('DOMContentLoaded', function() {
+    
+    const checks = document.querySelectorAll('.platform-check');
+    const ordersEl = document.getElementById('orders');
+    const commissionEl = document.getElementById('commission');
+    const avgOrderEl = document.getElementById('avgOrder');
+    const monthlyRental = 120;
+
+    // Robust parsing for iOS
+    function getVal(el) {
+      let v = parseFloat(el.value);
+      return isNaN(v) ? 0 : v;
+    }
+
+    function formatCurrency(n) {
+      return '€' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function calculate() {
+      const orders = getVal(ordersEl);
+      const commission = getVal(commissionEl) / 100;
+      const avgValue = getVal(avgOrderEl);
+
+      // Update UI labels
+      document.getElementById('ordersVal').textContent = Math.round(orders);
+      document.getElementById('commissionVal').textContent = Math.round(commission * 100);
+      document.getElementById('avgVal').textContent = Math.round(avgValue);
+
+      const totalRevenue = orders * avgValue;
+      const platformCost = totalRevenue * commission;
+      const monthlySavings = platformCost - monthlyRental;
+      const yearlySavings = monthlySavings * 12;
+
+      // Update Result Displays
+      document.getElementById('platformCost').textContent = formatCurrency(platformCost);
+      document.getElementById('savings').textContent = formatCurrency(Math.max(0, monthlySavings));
+      document.getElementById('yearly').textContent = formatCurrency(Math.max(0, yearlySavings));
+    }
+
+    // Platform chip logic
+    function updateCommissionFromChecks() {
+      let total = 0;
+      let count = 0;
+      checks.forEach(check => {
+        if (check.checked) {
+          total += parseFloat(check.value);
+          count++;
+        }
+      });
+      if (count > 0) {
+        commissionEl.value = Math.round(total / count);
+      }
+      calculate();
+    }
+
+    // Event Listeners: Using both 'input' and 'change' ensures iOS coverage
+    checks.forEach(check => {
+      check.addEventListener('change', updateCommissionFromChecks);
+    });
+
+    [ordersEl, commissionEl, avgOrderEl].forEach(el => {
+      el.addEventListener('input', calculate);
+      el.addEventListener('change', calculate);
+    });
+
+    // Initial run
+    calculate();
+  });
+</script>
+
+</body>
+</html>
